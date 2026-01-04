@@ -1,4 +1,6 @@
 ﻿.vs/MovieRental/v18
+MovieRental.API/bin
+MovieRental.API/obj
 MovieRental.Domain/bin
 MovieRental.Domain/obj
 MovieRental.Services/bin

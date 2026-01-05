@@ -5,6 +5,7 @@ using MovieRental.Application.Mapper;
 using MovieRental.Application.PaymentProviders;
 using MovieRental.Application.Repositories.Customers;
 using MovieRental.Infrastructure.Context;
+using MovieRental.Infrastructure.Repositories;
 using MovieRental.Infrastructure.Repositories.Movies;
 using MovieRental.Infrastructure.Repositories.Rentals;
 
@@ -21,27 +22,21 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-builder.Services.AddAutoMapper(typeof(CustomerMapper));
+builder.Services.AddAutoMapper(typeof(RentalMapper));
 builder.Services.AddAutoMapper(typeof(MovieMapper));
 builder.Services.AddAutoMapper(typeof(CustomerMapper));
 
-builder.Services.AddEntityFrameworkSqlite().AddDbContext<MovieRentalDbContext>();
+builder.Services.AddDbContext<MovieRentalDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 
-// Alterado de AddSingleton para AddScoped para melhor gerenciamento de ciclo de vida.
-// Adicionando Scoped para MovieRepository.
 builder.Services.AddScoped<IRentalRepository, RentalRepository>();
 builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddScoped<MbWayProvider>();
 builder.Services.AddScoped<PayPalProvider>();
 builder.Services.AddScoped<IPaymentProviderResolver, PaymentProviderResolver>();
-
-
-builder.Services.AddDbContext<MovieRentalDbContext>(options =>
-    options.UseSqlite(
-        builder.Configuration.GetConnectionString("Default")));
-
 
 var app = builder.Build();
 

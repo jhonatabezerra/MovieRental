@@ -9,5 +9,6 @@ public class RentalMapper : Profile
     public RentalMapper()
     {
         CreateMap<Rental, RentalResponseDto>().ReverseMap();
+        CreateMap<Rental, CreateRentalRequest>().ReverseMap();
     }
 }

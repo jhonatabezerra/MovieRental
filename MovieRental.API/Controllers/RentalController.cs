@@ -3,7 +3,6 @@ using MovieRental.Application.DTOs.Customer;
 using MovieRental.Application.DTOs.Rental;
 using MovieRental.Application.Interfaces;
 using MovieRental.Application.PaymentProviders;
-using MovieRental.Domain.Rental;
 
 namespace MovieRental.API.Controllers;
 
@@ -12,13 +11,13 @@ namespace MovieRental.API.Controllers;
 public class RentalController : ControllerBase
 {
     private readonly IPaymentProviderResolver _paymentResolver;
-    private readonly IRentalRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
 
     public RentalController(
-        IRentalRepository features,
+        IUnitOfWork unitOfWork,
         IPaymentProviderResolver paymentProviderResolver)
     {
-        _repository = features;
+        _unitOfWork = unitOfWork;
         _paymentResolver = paymentProviderResolver;
     }
 
@@ -31,8 +30,7 @@ public class RentalController : ControllerBase
         if (string.IsNullOrWhiteSpace(customerName))
             return BadRequest("CustomerName query parameter is required.");
 
-        var result = await _repository
-            .GetRentalsByCustomerNameAsync(customerName, cancellationToken);
+        var result = await _unitOfWork.Rentals.GetRentalsByCustomerNameAsync(customerName, cancellationToken);
 
         return Ok(result);
     }
@@ -43,22 +41,12 @@ public class RentalController : ControllerBase
         int id,
         CancellationToken cancellationToken = default)
     {
-        var rental = await _repository.GetByIdAsync(id, cancellationToken);
+        var rental = await _unitOfWork.Rentals.GetByIdAsync(id, cancellationToken);
 
         if (rental is null)
             return NotFound();
 
         return Ok(rental);
-    }
-
-    // POST /rental
-    [HttpPost]
-    public async Task<IActionResult> Post(
-        [FromBody] CreateRentalRequest request,
-        CancellationToken cancellationToken = default)
-    {
-        var result = await _repository.SaveAsync(request, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
     }
 
     // PUT /rental/{id}
@@ -68,7 +56,7 @@ public class RentalController : ControllerBase
         [FromBody] UpdateRentalRequest request,
         CancellationToken cancellationToken = default)
     {
-        var updated = await _repository.UpdateAsync(
+        var updated = await _unitOfWork.Rentals.UpdateAsync(
             id,
             request,
             cancellationToken);
@@ -85,7 +73,7 @@ public class RentalController : ControllerBase
         int id,
         CancellationToken cancellationToken = default)
     {
-        var deleted = await _repository.DeleteAsync(id, cancellationToken);
+        var deleted = await _unitOfWork.Rentals.DeleteAsync(id, cancellationToken);
 
         if (!deleted)
             return NotFound();
@@ -108,7 +96,7 @@ public class RentalController : ControllerBase
         if (!paymentSuccess)
             return UnprocessableEntity("Payment failed");
 
-        var result = await _repository.SaveAsync(request, cancellationToken);
+        var result = await _unitOfWork.Rentals.SaveAsync(request, cancellationToken);
 
         return Ok(new
         {

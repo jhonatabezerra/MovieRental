@@ -8,11 +8,11 @@ namespace MovieRental.API.Controllers;
 [Route("[controller]")]
 public class CustomerController : ControllerBase
 {
-    private readonly ICustomerRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public CustomerController(ICustomerRepository repository)
+    public CustomerController(IUnitOfWork unitOfWork)
     {
-        _repository = repository;
+        _unitOfWork = unitOfWork;
     }
 
     [HttpGet]
@@ -23,7 +23,7 @@ public class CustomerController : ControllerBase
         [FromQuery] bool ascending = true,
         CancellationToken cancellationToken = default)
     {
-        var result = await _repository.GetAllAsync(
+        var result = await _unitOfWork.Customers.GetAllAsync(
             page,
             pageSize,
             orderBy,
@@ -43,7 +43,7 @@ public class CustomerController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken = default)
     {
-        var customer = await _repository.GetCustomerByIdAsync(id, cancellationToken);
+        var customer = await _unitOfWork.Customers.GetCustomerByIdAsync(id, cancellationToken);
         if (customer == null) return NotFound();
         return Ok(customer);
     }
@@ -51,7 +51,7 @@ public class CustomerController : ControllerBase
     [HttpGet("{customerName}")]
     public async Task<IActionResult> GetByCustomerName(string customerName, CancellationToken cancellationToken = default)
     {
-        var customer = await _repository.GetCustomerByCustomerNameAsync(customerName, cancellationToken);
+        var customer = await _unitOfWork.Customers.GetCustomerByCustomerNameAsync(customerName, cancellationToken);
         if (customer == null) return NotFound();
         return Ok(customer);
     }
@@ -67,7 +67,7 @@ public class CustomerController : ControllerBase
     [HttpPost("{customerName}")]
     public async Task<IActionResult> Create(string customerName, CancellationToken cancellationToken = default)
     {
-        var result = await _repository.SaveAsync(customerName, cancellationToken);
+        var result = await _unitOfWork.Customers.SaveAsync(customerName, cancellationToken);
 
         return CreatedAtAction(
             nameof(GetById),
@@ -88,7 +88,7 @@ public class CustomerController : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateCustomerRequest request, CancellationToken cancellationToken = default)
     {
-        var result = await _repository.UpdateAsync(id, request, cancellationToken);
+        var result = await _unitOfWork.Customers.UpdateAsync(id, request, cancellationToken);
 
         if (result == null) return NotFound();
 
@@ -106,7 +106,7 @@ public class CustomerController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken = default)
     {
-        var deleted = await _repository.DeleteAsync(id, cancellationToken);
+        var deleted = await _unitOfWork.Customers.DeleteAsync(id, cancellationToken);
 
         if (!deleted) return NotFound();
 

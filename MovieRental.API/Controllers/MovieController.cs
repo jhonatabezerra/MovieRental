@@ -9,11 +9,11 @@ namespace MovieRental.API.Controllers;
 [Route("[controller]")]
 public class MovieController : ControllerBase
 {
-    private readonly IMovieRepository _features;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public MovieController(IMovieRepository features)
+    public MovieController(IUnitOfWork unitOfWork)
     {
-        _features = features;
+        _unitOfWork = unitOfWork;
     }
 
     /// <summary>
@@ -35,7 +35,7 @@ public class MovieController : ControllerBase
         [FromQuery] bool ascending = true,
         CancellationToken cancellationToken = default)
     {
-        var result = await _features.GetAllAsync(
+        var result = await _unitOfWork.Movies.GetAllAsync(
             page,
             pageSize,
             orderBy,
@@ -48,7 +48,7 @@ public class MovieController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById([FromQuery] int id, CancellationToken cancellationToken = default)
     {
-        var result = await _features.GetMovieByIdAsync(id, cancellationToken);
+        var result = await _unitOfWork.Movies.GetMovieByIdAsync(id, cancellationToken);
         return Ok(result);
     }
 
@@ -70,7 +70,7 @@ public class MovieController : ControllerBase
             Title = request.Title
         };
 
-        var result = await _features.SaveAsync(movie, cancellationToken);
+        var result = await _unitOfWork.Movies.SaveAsync(movie, cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
     }
 
@@ -95,7 +95,7 @@ public class MovieController : ControllerBase
             Title = request.Title
         };
 
-        var result = await _features.UpdateAsync(id, movie, cancellationToken);
+        var result = await _unitOfWork.Movies.UpdateAsync(id, movie, cancellationToken);
 
         if (result == null)
             return NotFound();
@@ -109,7 +109,7 @@ public class MovieController : ControllerBase
         int id,
         CancellationToken cancellationToken = default)
     {
-        var deleted = await _features.DeleteAsync(id, cancellationToken);
+        var deleted = await _unitOfWork.Movies.DeleteAsync(id, cancellationToken);
 
         if (!deleted)
             return NotFound();

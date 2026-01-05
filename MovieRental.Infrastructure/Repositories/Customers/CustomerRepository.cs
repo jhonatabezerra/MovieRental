@@ -25,85 +25,61 @@ public class CustomerRepository : ICustomerRepository
     bool ascending = true,
     CancellationToken cancellationToken = default)
     {
-        try
+        if (page < 1) page = 1;
+        if (pageSize < 1 || pageSize > 100) pageSize = 10;
+
+        var query = _context.Customers
+            .AsNoTracking();
+
+        query = orderBy.ToLower() switch
         {
-            if (page < 1) page = 1;
-            if (pageSize < 1 || pageSize > 100) pageSize = 10;
+            "name" => ascending
+                ? query.OrderBy(m => m.Name)
+                : query.OrderByDescending(m => m.Name),
+            _ => query.OrderBy(m => m.Id)
+        };
 
-            var query = _context.Customers
-                .AsNoTracking();
+        var totalItems = await query.CountAsync(cancellationToken);
 
-            query = orderBy.ToLower() switch
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(m => new Customer
             {
-                "name" => ascending
-                    ? query.OrderBy(m => m.Name)
-                    : query.OrderByDescending(m => m.Name),
-                _ => query.OrderBy(m => m.Id)
-            };
+                Id = m.Id,
+                Name = m.Name
+            })
+            .ToListAsync(cancellationToken);
 
-            var totalItems = await query.CountAsync(cancellationToken);
-
-            var items = await query
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .Select(m => new Customer
-                {
-                    Id = m.Id,
-                    Name = m.Name
-                })
-                .ToListAsync(cancellationToken);
-
-            return new PagedResult<Customer>
-            {
-                Page = page,
-                PageSize = pageSize,
-                TotalItems = totalItems,
-                Items = items
-            };
-        }
-        catch (Exception)
+        return new PagedResult<Customer>
         {
-
-            throw;
-        }
+            Page = page,
+            PageSize = pageSize,
+            TotalItems = totalItems,
+            Items = items
+        };
     }
 
     public async Task<Customer?> GetCustomerByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var customer = await _context.Customers
+        var customer = await _context.Customers
             .AsNoTracking()
             .Where(_ => _.Id == id)
             .FirstOrDefaultAsync(cancellationToken);
-            var customerDtoResponse = _mapper.Map<Customer>(customer);
-            return customerDtoResponse;
-        }
-        catch (Exception)
-        {
-
-            throw;
-        }
+        var customerDtoResponse = _mapper.Map<Customer>(customer);
+        return customerDtoResponse;
     }
 
     public async Task<Customer?> GetCustomerByCustomerNameAsync(string customerName, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var customer = await _context.Customers
+        var customer = await _context.Customers
             .AsNoTracking()
             .Where(_ => _.Name == customerName)
             .Include(_ => _.Rentals)
             .FirstOrDefaultAsync(cancellationToken);
-            var customerDtoResponse = _mapper.Map<Customer>(customer);
+        var customerDtoResponse = _mapper.Map<Customer>(customer);
 
-            return customerDtoResponse;
-        }
-        catch (Exception)
-        {
-
-            throw;
-        }
+        return customerDtoResponse;
     }
 
     public async Task<Customer> SaveAsync(string customerName, CancellationToken cancellationToken = default)
@@ -129,44 +105,28 @@ public class CustomerRepository : ICustomerRepository
 
     public async Task<UpdateCustomerRequest?> UpdateAsync(int id, UpdateCustomerRequest customerDto, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var customer = await _context.Customers
+        var customer = await _context.Customers
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 
-            if (customer == null)
-                return null;
+        if (customer == null)
+            return null;
 
-            // Atualize apenas o que faz sentido
-            customer.Name = customerDto.Name;
+        customer.Name = customerDto.Name;
 
-            await _context.SaveChangesAsync(cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
 
-            return customerDto;
-        }
-        catch (Exception)
-        {
-
-            throw;
-        }
+        return customerDto;
     }
 
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var customer = await _context.Customers
+        var customer = await _context.Customers
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 
-            if (customer == null) return false;
+        if (customer == null) return false;
 
-            _context.Customers.Remove(customer);
-            await _context.SaveChangesAsync(cancellationToken);
-            return true;
-        }
-        catch (Exception ex)
-        {
-            return false;
-        }
+        _context.Customers.Remove(customer);
+        await _context.SaveChangesAsync(cancellationToken);
+        return true;
     }
 }

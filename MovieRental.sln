@@ -1,9 +1,15 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.12.35707.178 d17.12
+# Visual Studio Version 18
+VisualStudioVersion = 18.1.11312.151
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MovieRental", "MovieRental\MovieRental.csproj", "{CBD8B421-2A59-4125-A992-F4F5B1FC0D3F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MovieRental.API", "MovieRental.API\MovieRental.API.csproj", "{CBD8B421-2A59-4125-A992-F4F5B1FC0D3F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MovieRental.Infrastructure", "MovieRental.Infrastructure\MovieRental.Infrastructure.csproj", "{894EA4AE-E052-4BDB-9FED-CDDD1BC992FE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MovieRental.Domain", "MovieRental.Domain\MovieRental.Domain.csproj", "{CAE44A66-6898-42B1-849D-61124D54790C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MovieRental.Application", "MovieRental.Application\MovieRental.Application.csproj", "{3BE7CFEA-2590-4717-B3B0-7202E5E7C181}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,8 +21,23 @@ Global
 		{CBD8B421-2A59-4125-A992-F4F5B1FC0D3F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CBD8B421-2A59-4125-A992-F4F5B1FC0D3F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CBD8B421-2A59-4125-A992-F4F5B1FC0D3F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{894EA4AE-E052-4BDB-9FED-CDDD1BC992FE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{894EA4AE-E052-4BDB-9FED-CDDD1BC992FE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{894EA4AE-E052-4BDB-9FED-CDDD1BC992FE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{894EA4AE-E052-4BDB-9FED-CDDD1BC992FE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CAE44A66-6898-42B1-849D-61124D54790C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CAE44A66-6898-42B1-849D-61124D54790C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CAE44A66-6898-42B1-849D-61124D54790C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CAE44A66-6898-42B1-849D-61124D54790C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3BE7CFEA-2590-4717-B3B0-7202E5E7C181}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3BE7CFEA-2590-4717-B3B0-7202E5E7C181}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3BE7CFEA-2590-4717-B3B0-7202E5E7C181}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3BE7CFEA-2590-4717-B3B0-7202E5E7C181}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {04A8150A-E18A-475F-9015-BD6539332458}
 	EndGlobalSection
 EndGlobal

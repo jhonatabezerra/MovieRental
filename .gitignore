@@ -7,3 +7,6 @@ MovieRental.Services/bin
 MovieRental.Services/obj
 MovieRental.Infrastructure/bin
 MovieRental.Infrastructure/obj
+.vs
+MovieRental.Application/obj
+MovieRental.Application/bin
